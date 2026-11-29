@@ -75,5 +75,10 @@ export default function AdSlot({ position = "sidebar", slot = "0000000000", clas
       </div>
     );
   }
-  return <div ref={netRef} className={`overflow-hidden ${className}`} />;
+  return (
+    <div className={`mx-auto flex flex-col items-center ${className}`}>
+      <span className="mb-1 font-mono text-[9px] uppercase tracking-widest text-zinc-400">Publicidade</span>
+      <div ref={netRef} className="relative h-[250px] w-[300px] overflow-hidden rounded-sm border border-zinc-200 bg-[#F4F4F5]" />
+    </div>
+  );
 }
