@@ -1,0 +1,17 @@
+FROM node:22-slim AS base
+WORKDIR /app
+RUN apt-get update && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY prisma ./prisma
+RUN npx prisma generate
+
+COPY . .
+RUN npm run build
+
+ENV NODE_ENV=production
+EXPOSE 3000
+
+CMD ["sh", "-c", "npx prisma db push --skip-generate && npx tsx scripts/setup.ts && npx next start -H 0.0.0.0 -p ${PORT:-3000}"]

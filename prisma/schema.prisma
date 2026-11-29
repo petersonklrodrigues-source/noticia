@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Article {
+  id          Int      @id @default(autoincrement())
+  hash        String   @unique
+  title       String
+  link        String
+  source      String
+  sourceDomain String
+  beat        String
+  description String
+  publishedAt DateTime
+  fetchedAt   DateTime @default(now())
+  status      String   @default("RAW") // RAW | VERIFIED | REJECTED | PUBLISHED
+  reason      String?
+  headline    String?
+  summary     String?
+  impact      String?
+  section     String?  // GUERRA | POLITICA | BOLSO | COMBUSTIVEL | CLIMA
+  continent   String?
+  severity    Int      @default(0)
+  urgent      Boolean  @default(false)
+  image       String?
+  sub         String?
+  effectTag   String?
+  pocketScore Int      @default(0)
+  slug        String?
+  seoDesc     String?
+  seoTags     String?
+  updatedAt   DateTime?
+  decidedAt   DateTime?
+
+  @@index([status, publishedAt])
+  @@index([section, status, publishedAt])
+}
+
+model Quote {
+  pair      String   @id
+  bid       Float
+  pctChange Float
+  high      Float
+  low       Float
+  source    String
+  fetchedAt DateTime
+}
+
+model Macro {
+  key       String   @id
+  label     String
+  value     Float
+  unit      String
+  refDate   String
+  source    String
+  updatedAt DateTime
+}
+
+model FuelPrice {
+  id         Int      @id @default(autoincrement())
+  uf         String
+  product    String   // GASOLINA | ETANOL | DIESEL
+  price      Float
+  week       String
+  source     String
+  isFallback Boolean  @default(false)
+  updatedAt  DateTime
+
+  @@unique([uf, product])
+}
+
+model Weather {
+  uf        String   @id
+  city      String
+  temp      Float
+  feels     Float
+  humidity  Float
+  wind      Float
+  precip    Float
+  code      Int
+  tmax      Float
+  tmin      Float
+  rainProb  Float
+  updatedAt DateTime
+}
+
+model Enso {
+  id        Int      @id @default(1)
+  oni       Float
+  season    String
+  year      Int
+  phase     String
+  strength  String
+  updatedAt DateTime
+}
+
+model AgentState {
+  id             String    @id
+  status         String    @default("idle") // idle | working | error
+  lastRunAt      DateTime?
+  lastDurationMs Int?
+  lastMessage    String?
+  runs           Int       @default(0)
+  errors         Int       @default(0)
+  metrics        String?
+}
+
+model AgentRun {
+  id         Int      @id @default(autoincrement())
+  agentId    String
+  startedAt  DateTime @default(now())
+  durationMs Int
+  ok         Boolean
+  message    String
+
+  @@index([agentId, startedAt])
+}
+
+model ApiHealth {
+  id         String    @id
+  grp        String
+  name       String
+  url        String
+  status     String    // green | yellow | red
+  latencyMs  Int?
+  httpStatus Int?
+  error      String?
+  lastCheck  DateTime
+  lastOk     DateTime?
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  mustChange   Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+model LoginAttempt {
+  id  Int      @id @default(autoincrement())
+  key String
+  ok  Boolean
+  at  DateTime @default(now())
+
+  @@index([key, at])
+}
+
+model AuditLog {
+  id     Int      @id @default(autoincrement())
+  at     DateTime @default(now())
+  kind   String
+  detail String
+
+  @@index([at])
+}
