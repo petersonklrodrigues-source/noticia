@@ -11,6 +11,7 @@ COPY . .
 RUN npm run build
 
 ENV NODE_ENV=production
+ENV DATABASE_URL=file:/tmp/alerta-mundo.db
 EXPOSE 3000
 
 CMD ["sh", "-c", "npx prisma db push --skip-generate && npx tsx scripts/setup.ts && npx next start -H 0.0.0.0 -p ${PORT:-3000}"]
