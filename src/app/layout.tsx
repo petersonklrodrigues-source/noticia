@@ -1,11 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-display", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Alerta Mundo — O que o mundo muda no seu bolso",
@@ -15,7 +10,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const adsense = process.env.NEXT_PUBLIC_ADSENSE_ID;
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
+    <html lang="pt-BR">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap"
+        />
+      </head>
       <body className="bg-white text-zinc-900 antialiased">
         {adsense && (
           <Script

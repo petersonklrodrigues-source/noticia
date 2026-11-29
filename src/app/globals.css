@@ -5,13 +5,13 @@
 body {
   background: #ffffff;
   color: #09090b;
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
 .font-display {
-  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
 }
 .font-mono {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
