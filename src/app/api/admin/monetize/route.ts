@@ -2,17 +2,18 @@ import { NextResponse } from "next/server";
 import { prisma } from "../../../../lib/db";
 import { currentAdmin } from "../../../../lib/auth";
 import { safeUrl } from "../../../../lib/sanitize";
+import { DEFAULT_ADS } from "../../../../lib/ads-default";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   if (!(await currentAdmin())) return NextResponse.json({ error: "não autorizado" }, { status: 401 });
   const rows = await prisma.macro.findMany({ where: { key: { in: ["monetize:sidebar", "monetize:in-article"] } } });
-  const parse = (k: string) => {
-    const r = rows.find((x) => x.key === k);
-    try { return r ? JSON.parse(r.label) : { mode: "off" }; } catch { return { mode: "off" }; }
+  const parse = (pos: "sidebar" | "in-article") => {
+    const r = rows.find((x) => x.key === `monetize:${pos}`);
+    try { return r ? JSON.parse(r.label) : DEFAULT_ADS[pos]; } catch { return DEFAULT_ADS[pos]; }
   };
-  return NextResponse.json({ sidebar: parse("monetize:sidebar"), "in-article": parse("monetize:in-article") });
+  return NextResponse.json({ sidebar: parse("sidebar"), "in-article": parse("in-article") });
 }
 
 export async function POST(req: Request) {

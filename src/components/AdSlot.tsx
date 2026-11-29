@@ -25,10 +25,13 @@ export default function AdSlot({ position = "sidebar", slot = "0000000000", clas
       return;
     }
     if (netRef.current) {
+      if (netRef.current.dataset.loaded === cfg.code) return;
+      netRef.current.dataset.loaded = cfg.code;
       netRef.current.innerHTML = cfg.code;
       for (const s of Array.from(netRef.current.querySelectorAll("script"))) {
         const el = document.createElement("script");
         for (const a of Array.from(s.attributes)) el.setAttribute(a.name, a.value);
+        if (s.hasAttribute("async")) el.async = true;
         el.text = s.text;
         s.parentNode?.replaceChild(el, s);
       }
