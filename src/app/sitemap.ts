@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "../lib/db";
+import { isSiteOnline } from "../lib/site-switch";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!(await isSiteOnline())) return [];
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const arts = await prisma.article.findMany({
     where: { status: "PUBLISHED" },

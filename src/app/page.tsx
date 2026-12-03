@@ -3,6 +3,8 @@ import { prisma } from "../lib/db";
 import TopBar from "../components/TopBar";
 import AutoRefresh from "../components/AutoRefresh";
 import Portal from "../components/Portal";
+import OfflineScreen from "../components/OfflineScreen";
+import { isSiteOnline } from "../lib/site-switch";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 export default async function Home() {
+  if (!(await isSiteOnline())) return <OfflineScreen />;
   const since = new Date(Date.now() - 96 * 3600000);
   const [arts, ticker, fuel, weather, enso, macros, quotes, health] = await Promise.all([
     prisma.article.findMany({ where: { status: "PUBLISHED", publishedAt: { gte: since } }, orderBy: { publishedAt: "desc" }, take: 200 }),

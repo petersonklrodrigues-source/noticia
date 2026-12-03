@@ -12,6 +12,7 @@ export default function AdminPanel({ username, mustChange }: { username: string;
   const [toast, setToast] = useState("");
   const [pw, setPw] = useState({ current: "", next: "" });
   const [mc, setMc] = useState(mustChange);
+  const [siteOnline, setSiteOnline] = useState<boolean>(false);
   const [ads, setAds] = useState<Record<string, any>>({
     sidebar: { mode: "off", title: "", image: "", text: "", link: "", code: "" },
     "in-article": { mode: "off", title: "", image: "", text: "", link: "", code: "" },
@@ -20,10 +21,19 @@ export default function AdminPanel({ username, mustChange }: { username: string;
   const load = useCallback(() => fetch("/api/admin/status").then((r) => (r.status === 401 ? (window.location.href = "/admin/login", null) : r.json())).then((j) => j && setData(j)), []);
   useEffect(() => {
     load();
+    fetch("/api/admin/site").then((r) => r.ok && r.json()).then((j) => j && setSiteOnline(Boolean(j.online))).catch(() => {});
     fetch("/api/admin/monetize").then((r) => r.ok && r.json()).then((j) => j && setAds((prev) => ({ sidebar: { ...prev.sidebar, ...j.sidebar }, "in-article": { ...prev["in-article"], ...j["in-article"] } }))).catch(() => {});
     const t = setInterval(load, 4000);
     return () => clearInterval(t);
   }, [load]);
+
+  async function toggleSite() {
+    const next = !siteOnline;
+    setBusy("site");
+    const r = await fetch("/api/admin/site", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ online: next }) });
+    setBusy("");
+    if (r.ok) { setSiteOnline(next); setToast(next ? "Site LIGADO e no ar!" : "Site DESLIGADO (modo manutenção)."); }
+  }
 
   async function saveAd(position: "sidebar" | "in-article") {
     setBusy(`ad-${position}`);
@@ -52,7 +62,10 @@ export default function AdminPanel({ username, mustChange }: { username: string;
       <div className="bg-slate-900 text-white">
         <div className="mx-auto max-w-7xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-lg font-black">🛰️ ALERTA MUNDO · Sala de Comando</h1>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <button onClick={toggleSite} disabled={!!busy} className={`rounded px-3 py-1.5 font-bold ${siteOnline ? "bg-emerald-600 text-white" : "bg-zinc-700 text-amber-300"}`}>
+              {siteOnline ? "● Site NO AR (Desligar)" : "○ Site FORA DO AR (Ligar)"}
+            </button>
             <button onClick={() => setTab("redacao")} className={`rounded px-3 py-1.5 font-bold ${tab === "redacao" ? "bg-white text-slate-900" : "bg-slate-800 text-slate-300"}`}>Redação</button>
             <button onClick={() => setTab("monetizacao")} className={`rounded px-3 py-1.5 font-bold ${tab === "monetizacao" ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-300"}`}>Monetização</button>
             <span className="text-slate-400 ml-2">{username}</span>

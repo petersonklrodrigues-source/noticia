@@ -5,6 +5,8 @@ import { prisma } from "../../../lib/db";
 import { sectionOf } from "../../../lib/sections";
 import TopBar from "../../../components/TopBar";
 import AdSlot from "../../../components/AdSlot";
+import OfflineScreen from "../../../components/OfflineScreen";
+import { isSiteOnline } from "../../../lib/site-switch";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function NoticiaPage({ params }: { params: Promise<{ slug: string }> }) {
+  if (!(await isSiteOnline())) return <OfflineScreen />;
   const { slug } = await params;
   const a = await findArticle(slug);
   if (!a) notFound();
